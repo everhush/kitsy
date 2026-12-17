@@ -43,7 +43,7 @@
     "react-konva": "^19.2.3",
     "serwist": "^9.5.7",
     "zgapdfsigner": "^2.7.5",
-    "zod": "^4.3.6"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
