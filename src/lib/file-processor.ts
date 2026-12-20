@@ -23,7 +23,7 @@ export async function unzipFiles(file: File): Promise<ProcessedFile[]> {
 	const results: ProcessedFile[] = []
 
 	for (const [name, data] of Object.entries(unzipped)) {
-		if (data.length === 0) continue // Skip directories
+		if (name.endsWith("/")) continue // Skip directory entries
 		const mime = name.endsWith(".png")
 			? "image/png"
 			: name.endsWith(".jpg")
