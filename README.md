@@ -1,6 +1,8 @@
-# Kitsy: Offline-friendly tools for PDFs, images, video and everyday files
+# Kitsy: Offline tools for PDFs, images, video and everyday files
 
-Kitsy is a browser-based file converter, PDF editor, image editor, media toolbox and screen recorder. Convert, edit, organize and record files directly on your device without uploading them to a processing service. Install it as a progressive web app and use supported tools offline after their assets have loaded.
+An offline browser toolbox for editing and converting images, PDFs, videos, audio and everyday files without uploading them to a processing server.
+
+You can also organize files and record your screen, camera or microphone. Install Kitsy as a progressive web app and use supported tools offline after their assets have loaded.
 
 [Open Kitsy](https://kitsy.rituraj.is-a.dev) · [Report an issue](https://github.com/everhush/kitsy/issues) · [Community](https://discord.gg/w9Bv83aex3)
 
