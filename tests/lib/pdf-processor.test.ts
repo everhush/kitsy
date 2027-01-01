@@ -188,6 +188,21 @@ describe("pdf-processor", () => {
 		expect(cropBox.height).toBe(722)
 	})
 
+	it("cropPdfPages trims the visible box of an already cropped PDF", async () => {
+		const pdf = await createDummyPdf(1, "Margins")
+		const first = await cropPdfPages(pdf, 10, 20, 30, 40)
+		const cropped = new File([first.blob], first.name, { type: "application/pdf" })
+		const second = await cropPdfPages(cropped, 1, 2, 3, 4)
+		const doc = await PDFDocument.load(await second.blob.arrayBuffer())
+		const page = doc.getPage(0)
+
+		expect(page.getCropBox()).toEqual({ x: 11, y: 44, width: 579, height: 715 })
+		expect(page.getMediaBox()).toEqual({ x: 0, y: 0, width: 612, height: 792 })
+		await expect(cropPdfPages(cropped, 582, 0, 0, 0)).rejects.toThrow(
+			"Crop margins are larger than the PDF page size",
+		)
+	})
+
 	it("overlayPdfPages draws an overlay PDF onto the base PDF", async () => {
 		const base = await createDummyPdf(2, "Base")
 		const overlay = await createDummyPdf(1, "Overlay")

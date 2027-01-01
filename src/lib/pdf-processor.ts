@@ -619,7 +619,7 @@ export async function cropPdfPages(
 	const doc = await PDFDocument.load(bytes, { ignoreEncryption: true })
 
 	for (const page of doc.getPages()) {
-		const { width, height } = page.getSize()
+		const { x, y, width, height } = page.getCropBox()
 		const cropLeft = Math.max(0, left)
 		const cropRight = Math.max(0, right)
 		const cropTop = Math.max(0, top)
@@ -631,7 +631,7 @@ export async function cropPdfPages(
 			throw new Error("Crop margins are larger than the PDF page size")
 		}
 
-		page.setCropBox(cropLeft, cropBottom, croppedWidth, croppedHeight)
+		page.setCropBox(x + cropLeft, y + cropBottom, croppedWidth, croppedHeight)
 	}
 
 	const outBytes = await doc.save()
