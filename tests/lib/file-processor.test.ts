@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest"
+import { zipSync } from "fflate"
 import {
 	createZip,
 	unzipFiles,
@@ -14,6 +15,24 @@ describe("file-processor", () => {
 		expect(typeof csvToJson).toBe("function")
 		expect(typeof jsonToCsv).toBe("function")
 		expect(typeof formatJson).toBe("function")
+	})
+
+	it("extracts empty files alongside nonempty files, but skips directory entries", async () => {
+		const archive = zipSync({
+			"notes/": new Uint8Array(),
+			"notes/empty.txt": new Uint8Array(),
+			"notes/full.txt": new TextEncoder().encode("hello"),
+		})
+		const files = await unzipFiles(new File([archive.slice()], "notes.zip"))
+		const contents = Object.fromEntries(
+			await Promise.all(
+				files.map(async ({ name, blob }) => [name, await blob.text()]),
+			),
+		)
+		expect(contents).toEqual({
+			"notes/empty.txt": "",
+			"notes/full.txt": "hello",
+		})
 	})
 
 	it("csvToJson converts CSV string to JSON blob", async () => {

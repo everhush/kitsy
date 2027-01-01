@@ -1003,6 +1003,16 @@ export default function ToolPanel({ tool, presetDefaults }: ToolPanelProps) {
 			download(results[0])
 			return
 		}
+		const names = new Set<string>()
+		for (const { name } of results) {
+			if (names.has(name)) {
+				setError(
+					`Multiple results are named "${name}". Download them individually.`,
+				)
+				return
+			}
+			names.add(name)
+		}
 		// Create ZIP of all results
 		const zipFiles = results.map(
 			(r) => new File([r.blob], r.name, { type: r.blob.type }),
@@ -1075,6 +1085,11 @@ export default function ToolPanel({ tool, presetDefaults }: ToolPanelProps) {
 			return { ...p, pages }
 		})
 	}
+
+	const imagePreviews =
+		results?.filter(
+			(r) => r.blob.size > 0 && r.blob.type.startsWith("image/"),
+		) ?? []
 
 	const isPdfPageTool =
 		tool.id === "pdf-delete-pages" || tool.id === "pdf-reorder"
@@ -1558,13 +1573,12 @@ export default function ToolPanel({ tool, presetDefaults }: ToolPanelProps) {
 						)}
 
 						{/* Image previews in results */}
-						{results.some((r) => r.blob.type.startsWith("image/")) && (
+						{imagePreviews.length > 0 && (
 							<div
 								className="mt-4 grid gap-3 grid-cols-2 sm:grid-cols-3"
 								data-testid="preview"
 							>
-								{results.map((r, i) => {
-									if (!r.blob.type.startsWith("image/")) return null
+								{imagePreviews.map((r, i) => {
 									const u = URL.createObjectURL(r.blob)
 									return (
 										<PreviewFrame key={`prev-${r.name}-${i}`}>
