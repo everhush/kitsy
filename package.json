@@ -33,7 +33,7 @@
     "fflate": "^0.8.2",
     "imagetracerjs": "^1.2.6",
     "konva": "^10.2.3",
-    "node-forge": "^1.4.0",
+    "node-forge": "^1.4.5",
     "onnxruntime-web": "^1.21.0",
     "papaparse": "^5.5.3",
     "pdf-lib": "^1.17.1",
