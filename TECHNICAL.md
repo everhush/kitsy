@@ -125,7 +125,7 @@ Supported operations include video/audio conversion, trimming, extracting audio,
 
 ### File and Data Processor
 
-`src/lib/file-processor.ts` uses `fflate` for ZIP creation/extraction and `papaparse` for CSV/JSON conversion. JSON formatting uses native `JSON.parse()` and `JSON.stringify()`.
+`src/lib/file-processor.ts` uses `fflate` for ZIP creation/extraction and `papaparse` for CSV/JSON conversion. When converting a JSON array of objects to CSV, keys from all rows become columns in first-seen order, with missing values written as blank cells. JSON formatting uses native `JSON.parse()` and `JSON.stringify()`.
 
 ### Document Viewer
 

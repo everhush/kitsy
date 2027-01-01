@@ -73,7 +73,28 @@ export async function jsonToCsv(file: File): Promise<ProcessedFile> {
 		throw new Error("Invalid JSON: expected an array of objects")
 	}
 
-	const csv = Papa.unparse(data)
+	let csv: string
+	if (
+		data.every(
+			(row) => row !== null && typeof row === "object" && !Array.isArray(row),
+		)
+	) {
+		const keys = new Set<string>()
+		for (const row of data) {
+			for (const key of Object.keys(row)) keys.add(key)
+		}
+
+		const fields = [...keys]
+		// Use positional rows so even an empty object gets a blank cell for each field.
+		const rows = data.map((row) =>
+			fields.map((field) =>
+				Object.hasOwn(row, field) ? row[field] : undefined,
+			),
+		)
+		csv = Papa.unparse({ fields, data: rows })
+	} else {
+		csv = Papa.unparse(data)
+	}
 	return {
 		blob: new Blob([csv], { type: "text/csv" }),
 		name: `${file.name.replace(/\.json$/i, "")}.csv`,

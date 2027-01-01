@@ -45,6 +45,44 @@ describe("file-processor", () => {
 		expect(csv).toContain("Alice,30")
 	})
 
+	it("jsonToCsv includes keys that first appear in later records", async () => {
+		const file = new File(
+			[
+				JSON.stringify([
+					{ name: "Alice" },
+					{ age: 0, name: 'Bob "B", Jr.\nNY' },
+					{ active: false, age: 32 },
+				]),
+			],
+			"contacts.json",
+		)
+		const result = await jsonToCsv(file)
+		expect(await result.blob.text()).toBe(
+			'name,age,active\r\nAlice,,\r\n"Bob ""B"", Jr.\nNY",0,\r\n,32,false',
+		)
+	})
+
+	it("jsonToCsv uses later record keys when the first record is empty", async () => {
+		const file = new File(['[{},{"name":"Alice","age":30}]'], "contacts.json")
+		const result = await jsonToCsv(file)
+		expect(await result.blob.text()).toBe("name,age\r\n,\r\nAlice,30")
+	})
+
+	it("jsonToCsv still converts arrays of rows without adding a header", async () => {
+		const file = new File(['[["Alice",30],["Bob",25]]'], "contacts.json")
+		const result = await jsonToCsv(file)
+		expect(await result.blob.text()).toBe("Alice,30\r\nBob,25")
+	})
+
+	it.each([
+		["[]", ""],
+		["[{}]", ""],
+		["[{},{}]", "\r\n"],
+	])("jsonToCsv preserves the result for %s", async (data, expected) => {
+		const result = await jsonToCsv(new File([data], "empty.json"))
+		expect(await result.blob.text()).toBe(expected)
+	})
+
 	it("formatJson prettifies JSON", async () => {
 		const raw = '{"a":1,"b":2}'
 		const file = new File([raw], "test.json", { type: "application/json" })
